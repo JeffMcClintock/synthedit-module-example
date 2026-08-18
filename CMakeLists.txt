@@ -38,7 +38,11 @@ if(MSVC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /fp:fast /GS-")
 endif()
 if(APPLE)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -ffast-math")
+    # NOT -ffast-math: that implies -ffinite-math-only, which lets the compiler
+    # fold away an `x == infinity()` guard and treat std::isinf() as false. It
+    # silently broke DspFilters' Butterworth HP and gmpi_ui's Grid layout, in
+    # Release builds only. This is the same set, minus -ffinite-math-only.
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-math-errno -fno-trapping-math -fno-signed-zeros -fassociative-math -freciprocal-math")
 endif()
 
 # gmpi_plugin() — the helper that turns your .cpp into a loadable .gmpi module.
